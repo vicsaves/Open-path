@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Open Path</title>
+<meta name="claude:search" content="A calm, wintry website that helps people new to Seattle or new to church find a welcoming church event to go to. Visitors browse this week's open events, find a church by neighborhood, join a weekly list and invite a friend. Soft snow and blue illustration of a lit path to an open door, in a tabbed layout like a small community events site.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--snow:light-dark(#F7F5F0,#16263A);
+--frost:light-dark(#DCEBF5,#1F3447);
+--glacier:light-dark(#A9CBE3,#3C6788);
+--calm:light-dark(#2E5A7A,#A9CBE3);
+--ink:light-dark(#1F3447,#EEF3F7);
+--soft:light-dark(#4A6277,#B9CCDB);
+--card:light-dark(#FFFFFF,#22394F);
+--red:#C8323C;--peach:#F6C9A8;--star:#F7E3A1;
+--btnInk:light-dark(#FFFFFF,#16263A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--snow);color:var(--ink);font:16px/1.55 Nunito,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+a{color:var(--calm);font-weight:700}
+img,svg{max-width:100%}
+.wrap{max-width:1160px;margin:0 auto;padding-inline:max(5vw,16px)}
+h1,h2,h3{line-height:1.08;margin:0;color:var(--calm);font-weight:900}
+h1{font-size:clamp(40px,6.4vw,64px);letter-spacing:-.01em}
+h2{font-size:clamp(28px,4vw,40px)}
+h3{font-size:19px;font-weight:800;color:var(--ink)}
+p{margin:0}
+
+/* top bar */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--snow) 88%,transparent);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-bottom:1px solid color-mix(in srgb,var(--glacier) 45%,transparent)}
+.bar{display:flex;align-items:center;gap:12px;min-height:64px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--calm);font-weight:900;font-size:21px;margin-right:auto}
+nav.tabs{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+nav.tabs::-webkit-scrollbar{display:none}
+nav.tabs a{flex:none;text-decoration:none;color:var(--soft);font-weight:800;font-size:15px;padding:10px 14px;border-radius:999px;min-height:44px;display:flex;align-items:center}
+nav.tabs a[aria-current=page]{background:var(--frost);color:var(--calm)}
+nav.tabs a:focus-visible,.btn:focus-visible,button:focus-visible{outline:3px solid var(--glacier);outline-offset:2px}
+@media(max-width:720px){.bar{padding-block:8px}nav.tabs{width:100%;order:3;gap:0}nav.tabs a{padding:10px 9px;font-size:14px}}
+
+/* hero */
+.hero{background:linear-gradient(180deg,var(--frost),var(--snow));position:relative;overflow:hidden}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(20px,4vw,56px);align-items:center;padding-block:clamp(28px,5vw,64px)}
+.hero .tag{font-size:clamp(19px,2.2vw,23px);font-weight:700;color:var(--soft);margin-top:12px}
+.hero .lead{font-size:18px;margin-top:18px;max-width:34em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px;align-items:center}
+.art{width:100%;aspect-ratio:6/5;border-radius:28px;overflow:hidden;box-shadow:0 20px 50px -24px rgba(31,52,71,.45)}
+.art svg{display:block;width:100%;height:100%}
+@media(max-width:820px){.hero .wrap{grid-template-columns:minmax(0,1fr)}.art{aspect-ratio:16/10;order:-1}}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:999px;border:0;font:800 16px/1 Nunito,system-ui,sans-serif;cursor:pointer;text-decoration:none;background:var(--calm);color:var(--btnInk);transition:transform .25s cubic-bezier(.2,.8,.2,1),box-shadow .25s}
+.btn.ghost{background:transparent;color:var(--calm);box-shadow:inset 0 0 0 2px var(--glacier)}
+.btn.small{min-height:44px;padding:10px 18px;font-size:15px}
+.btn.press{animation:press .35s ease}
+@keyframes press{40%{transform:scale(.94)}75%{transform:scale(1.03)}}
+.note{font-size:14px;color:var(--soft)}
+
+/* panels */
+main{min-height:60vh}
+section.panel{display:none;padding-block:clamp(32px,5vw,60px)}
+section.panel.on{display:block}
+section.panel.on.enter{animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}}
+.head{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between;margin-bottom:24px}
+.head p{color:var(--soft);max-width:38em;margin-top:8px}
+
+/* event cards */
+.day{font-weight:900;color:var(--calm);font-size:20px;margin:30px 0 12px;display:flex;gap:10px;align-items:center}
+.day:first-of-type{margin-top:0}
+.day span{font-weight:700;color:var(--soft);font-size:15px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:16px}
+.card{background:var(--card);border-radius:22px;padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 0 color-mix(in srgb,var(--glacier) 60%,transparent),0 10px 30px -22px rgba(31,52,71,.5);transform:translateY(var(--dy,0px));transition:transform var(--dur,700ms) cubic-bezier(.2,.8,.2,1)}
+.card.low{--dy:18px}
+.who{font-size:14px;font-weight:800;color:var(--soft)}
+.when{font-weight:800;color:var(--calm)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{font-size:13px;font-weight:800;padding:4px 10px;border-radius:999px;background:var(--frost);color:var(--calm)}
+.chip.confirm{background:var(--star);color:#5b4a12}
+.chip.warm{background:var(--peach);color:#6b3a1c}
+.card .foot{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding-top:6px}
+.card .src{font-size:14px}
+.expect{background:var(--frost);border-radius:14px;padding:10px 12px;font-size:15px}
+.expect a{white-space:nowrap}
+.legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:14px;color:var(--soft);align-items:center}
+
+/* church list */
+.church{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) minmax(0,1fr);gap:8px 24px;padding:20px 0;border-top:1px solid color-mix(in srgb,var(--glacier) 55%,transparent)}
+.church:last-child{border-bottom:1px solid color-mix(in srgb,var(--glacier) 55%,transparent)}
+.church .lbl{font-size:13px;font-weight:800;color:var(--soft)}
+.church .hood{display:inline-block;margin-top:6px}
+@media(max-width:760px){.church{grid-template-columns:minmax(0,1fr)}}
+.filters{display:flex;flex-wrap:wrap;gap:8px}
+.filters button{min-height:44px;padding:8px 16px;border-radius:999px;border:0;background:var(--frost);color:var(--calm);font:800 15px Nunito,system-ui,sans-serif;cursor:pointer}
+.filters button[aria-pressed=true]{background:var(--calm);color:var(--btnInk)}
+
+/* coming soon */
+.soon{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:center;background:var(--frost);border-radius:28px;padding:clamp(24px,4vw,48px)}
+.soon ol{margin:14px 0 0;padding-left:22px}
+.soon li{margin:6px 0}
+.ticket{background:var(--card);border-radius:20px;padding:20px;display:grid;gap:12px}
+.ticket .row{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px dashed var(--glacier)}
+.ticket .row:last-child{border:0}
+@media(max-width:760px){.soon{grid-template-columns:minmax(0,1fr)}}
+
+/* invite */
+.invite{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(24px,4vw,56px);align-items:center}
+.msg{background:var(--card);border-radius:20px;padding:18px;font-size:17px;border:2px solid var(--frost)}
+textarea#shareText{width:100%;min-height:130px;font:16px/1.5 Nunito,system-ui,sans-serif;color:var(--ink);background:transparent;border:0;resize:vertical}
+textarea#shareText:focus{outline:none}
+.msg:focus-within{border-color:var(--glacier)}
+@media(max-width:760px){.invite{grid-template-columns:minmax(0,1fr)}}
+
+/* cloud button */
+.cloudWrap{display:flex;flex-direction:column;align-items:center;gap:10px;padding:10px}
+.cloud{position:relative;border:0;background:none;padding:0;cursor:pointer;width:min(300px,80vw);aspect-ratio:2/1.15;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+.cloud svg.c{width:100%;height:100%;display:block;overflow:visible}
+.cloud .lab{position:absolute;inset:18% 0 0 0;display:flex;align-items:center;justify-content:center;color:#fff;font:900 clamp(20px,2.4vw,24px)/1 Nunito,system-ui,sans-serif}
+.cloud .cur{position:absolute;right:16%;bottom:-6%;width:34px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25));pointer-events:none;transition:transform .2s}
+.cloud:hover .cur{transform:translate(-3px,-3px)}
+.cloud.bloom svg.c{animation:bloom .7s cubic-bezier(.2,.8,.2,1)}
+@keyframes bloom{30%{transform:scale(1.12,1.08)}55%{transform:scale(.96)}100%{transform:scale(1)}}
+.puff{position:fixed;width:18px;height:18px;border-radius:50%;background:var(--red);pointer-events:none;z-index:50;opacity:.85;transition:transform .7s cubic-bezier(.2,.8,.2,1),opacity .7s}
+.share{font-weight:800;color:var(--soft);font-size:17px}
+@media (hover:none),(pointer:coarse){.cloud .cur{display:none}}
+
+/* strip + footer */
+.strip{background:var(--calm);color:var(--btnInk)}
+.strip .wrap{display:flex;flex-wrap:wrap;gap:16px 32px;align-items:center;justify-content:space-between;padding-block:28px}
+.strip h2{color:var(--btnInk);font-size:clamp(22px,3vw,30px)}
+.strip .btn{background:var(--snow);color:var(--calm)}
+footer{background:var(--frost);padding-block:28px;font-size:15px;color:var(--soft)}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;justify-content:space-between}
+footer b{color:var(--calm)}
+
+/* toast */
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--snow);padding:12px 18px;border-radius:14px;font-weight:700;max-width:min(92vw,460px);opacity:0;pointer-events:none;transition:.25s;z-index:60;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.card{--dy:0px!important}}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" href="#this-week" aria-label="Open Path home">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><circle cx="17" cy="17" r="17" fill="#2E5A7A"/><path d="M17 27 C13 22 21 19 17 11" stroke="#F7F5F0" stroke-width="3.2" fill="none" stroke-linecap="round"/><circle cx="17" cy="8" r="2.4" fill="#F7E3A1"/></svg>
+      Open Path
+    </a>
+    <nav class="tabs" aria-label="Sections">
+      <a href="#this-week" data-tab="this-week">This Week</a>
+      <a href="#find-a-church" data-tab="find-a-church">Find a Church</a>
+      <a href="#my-rsvps" data-tab="my-rsvps">My RSVPs</a>
+      <a href="#invite" data-tab="invite">Invite a Friend</a>
+    </nav>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="wrap">
+    <div>
+      <h1>First steps to an open path</h1>
+      <p class="tag">Taking the first step can be the hardest part. Let's make it easier.</p>
+      <p class="lead">A free weekly list of welcoming church events around Seattle, with the time, what to expect and who to ask for at the door. Big, easy events first. No pressure to talk to anyone.</p>
+      <div class="cta">
+        <a class="btn mag" id="joinBtn" href="#join">Join the weekly list</a>
+        <a class="btn ghost mag" href="#this-week" data-jump="week">See this week</a>
+      </div>
+      <p class="note" style="margin-top:12px">Free. We never sell or share your info.</p>
+    </div>
+    <div class="art" aria-hidden="true">
+      <svg viewBox="0 0 600 500" preserveAspectRatio="xMidYMid slice">
+        <defs>
+          <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1F3447"/><stop offset=".62" stop-color="#2E5A7A"/><stop offset="1" stop-color="#F6C9A8"/></linearGradient>
+          <linearGradient id="snowG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7F5F0"/><stop offset="1" stop-color="#DCEBF5"/></linearGradient>
+          <linearGradient id="glow" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#F7E3A1"/><stop offset="1" stop-color="#F6C9A8"/></linearGradient>
+          <radialGradient id="halo" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#F7E3A1" stop-opacity=".75"/><stop offset="1" stop-color="#F7E3A1" stop-opacity="0"/></radialGradient>
+        </defs>
+        <rect width="600" height="500" fill="url(#sky)"/>
+        <g fill="#F7E3A1">
+          <circle cx="60" cy="50" r="2.2"/><circle cx="140" cy="96" r="1.6"/><circle cx="210" cy="36" r="2"/><circle cx="300" cy="70" r="1.4"/><circle cx="380" cy="30" r="2.4"/><circle cx="470" cy="80" r="1.8"/><circle cx="540" cy="44" r="2.2"/><circle cx="96" cy="150" r="1.4"/><circle cx="520" cy="150" r="1.5"/>
+          <path d="M440 120 l4 10 10 4 -10 4 -4 10 -4 -10 -10 -4 10 -4z"/>
+        </g>
+        <!-- far mountains -->
+        <path d="M0 300 L90 220 L160 270 L250 190 L340 262 L430 200 L520 258 L600 222 L600 340 L0 340Z" fill="#A9CBE3" opacity=".55"/>
+        <path d="M250 190 L282 216 L262 214 L250 226 L236 212 L222 214Z M430 200 L458 222 L440 220 L430 230 L418 220 L404 222Z" fill="#F7F5F0" opacity=".8"/>
+        <!-- mid hills with trees -->
+        <path d="M0 330 C120 290 220 320 300 300 C400 276 500 312 600 290 L600 400 L0 400Z" fill="#DCEBF5"/>
+        <g fill="#2E5A7A">
+          <path d="M40 330 l16 -46 16 46z"/><path d="M70 322 l12 -34 12 34z"/><path d="M500 306 l16 -48 16 48z"/><path d="M532 300 l12 -34 12 34z"/><path d="M470 312 l10 -28 10 28z"/>
+        </g>
+        <g fill="#F7F5F0"><path d="M50 300 l6 -16 6 16z"/><path d="M510 274 l6 -16 6 16z"/></g>
+        <!-- church -->
+        <circle cx="330" cy="268" r="110" fill="url(#halo)"/>
+        <path d="M262 318 L262 250 L330 206 L398 250 L398 318Z" fill="#F7F5F0"/>
+        <path d="M330 206 L398 250 L398 318 L330 318Z" fill="#DCEBF5"/>
+        <path d="M250 254 L330 198 L410 254 L402 260 L330 210 L258 260Z" fill="#1F3447"/>
+        <path d="M312 206 L312 150 L330 128 L348 150 L348 206Z" fill="#F7F5F0"/>
+        <path d="M330 128 L348 150 L348 206 L330 206Z" fill="#DCEBF5"/>
+        <path d="M306 152 L330 122 L354 152 L348 154 L330 132 L312 154Z" fill="#1F3447"/>
+        <rect x="327" y="100" width="6" height="26" fill="#1F3447"/><rect x="319" y="108" width="22" height="6" fill="#1F3447"/>
+        <circle cx="330" cy="170" r="9" fill="url(#glow)"/>
+        <rect x="278" y="268" width="18" height="26" rx="9" fill="url(#glow)"/><rect x="364" y="268" width="18" height="26" rx="9" fill="url(#glow)"/>
+        <!-- open door -->
+        <path d="M312 318 L312 282 A18 18 0 0 1 348 282 L348 318Z" fill="url(#glow)"/>
+        <path d="M312 318 L312 282 A18 18 0 0 1 320 267 L320 314Z" fill="#C8323C" opacity=".85"/>
+        <!-- near snow + path -->
+        <path d="M0 360 C140 340 240 330 330 318 C420 330 500 344 600 352 L600 500 L0 500Z" fill="url(#snowG)"/>
+        <path d="M312 318 L348 318 C360 360 420 400 470 500 L250 500 C270 420 300 380 312 318Z" fill="#F7E3A1" opacity=".55"/>
+        <path d="M322 318 L338 318 C346 372 380 420 410 500 L310 500 C318 430 318 372 322 318Z" fill="#F7E3A1" opacity=".7"/>
+        <!-- lanterns along the path -->
+        <g><rect x="272" y="410" width="5" height="38" fill="#1F3447"/><circle cx="274.5" cy="404" r="9" fill="#F7E3A1"/><circle cx="274.5" cy="404" r="22" fill="url(#halo)"/></g>
+        <g><rect x="412" y="396" width="5" height="36" fill="#1F3447"/><circle cx="414.5" cy="390" r="8" fill="#F7E3A1"/><circle cx="414.5" cy="390" r="20" fill="url(#halo)"/></g>
+        <g><rect x="296" y="350" width="4" height="24" fill="#1F3447"/><circle cx="298" cy="346" r="6" fill="#F7E3A1"/></g>
+        <g><rect x="370" y="348" width="4" height="24" fill="#1F3447"/><circle cx="372" cy="344" r="6" fill="#F7E3A1"/></g>
+        <!-- near trees -->
+        <g fill="#1F3447"><path d="M90 470 l34 -110 34 110z"/><path d="M140 470 l24 -80 24 80z"/><path d="M470 480 l34 -120 34 120z"/></g>
+        <g fill="#F7F5F0"><path d="M112 400 l12 -40 12 40 -12 -6z"/><path d="M492 402 l12 -42 12 42 -12 -6z"/></g>
+        <!-- footsteps -->
+        <g fill="#A9CBE3"><ellipse cx="350" cy="488" rx="6" ry="3"/><ellipse cx="336" cy="466" rx="5.5" ry="2.8"/><ellipse cx="346" cy="444" rx="5" ry="2.6"/><ellipse cx="334" cy="424" rx="4.6" ry="2.4"/><ellipse cx="342" cy="406" rx="4.2" ry="2.2"/></g>
+      </svg>
+    </div>
+  </div>
+</section>
+
+<main>
+  <!-- THIS WEEK -->
+  <section class="panel" id="p-this-week" aria-labelledby="h-week">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2 id="h-week">This week, and what's next</h2>
+          <p>Open events only: every church here is happy for someone who's never been to come. Christmas Eve is a great first step. It's big, beautiful and nobody expects you to talk.</p>
+        </div>
+        <div class="legend"><span class="chip">Checked on church site</span><span class="chip confirm">Confirm before you go</span></div>
+      </div>
+      <div id="events"></div>
+      <p class="note" style="margin-top:24px">Times were checked on each church's own website on Dec 19, 2026. Things change around the holidays, so tap the church link before you head out.</p>
+    </div>
+  </section>
+
+  <!-- FIND A CHURCH -->
+  <section class="panel" id="p-find-a-church" aria-labelledby="h-find">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <h2 id="h-find">Find a church</h2>
+          <p>The churches on Open Path, spread across Seattle and across traditions. Pick a neighborhood that's easy for you to get to.</p>
+        </div>
+        <div class="filters" id="filters" role="group" aria-label="Filter by area"></div>
+      </div>
+      <div id="churches"></div>
+      <p class="note" style="margin-top:20px">"Who to ask for" fills in as each church shares a greeter. Until then, anyone at the door can help.</p>
+    </div>
+  </section>
+
+  <!-- MY RSVPS -->
+  <section class="panel" id="p-my-rsvps" aria-labelledby="h-rsvp">
+    <div class="wrap">
+      <div class="soon">
+        <div>
+          <h2 id="h-rsvp">My RSVPs is coming soon</h2>
+          <p style="margin-top:12px">Soon you'll see everything you've said yes to in one place, with a simple email-link sign in. No password to remember.</p>
+          <p style="margin-top:14px;font-weight:800">For now, RSVPs work like this:</p>
+          <ol>
+            <li>Tap <b>RSVP</b> on any event in This Week.</li>
+            <li>Leave your name and email. That's it.</li>
+            <li>You get a reminder the day before, with who to ask for at the door.</li>
+          </ol>
+          <div class="cta"><a class="btn mag" href="#this-week">Browse this week</a></div>
+        </div>
+        <div class="ticket" aria-hidden="true">
+          <div class="who">Preview</div>
+          <div class="row"><span><b>Christmas Eve candlelight</b><br><span class="note">Thu, Dec 24 · 5:00 PM</span></span><span class="chip">Going</span></div>
+          <div class="row"><span><b>Young adult lunch</b><br><span class="note">After the 11 AM service</span></span><span class="chip warm">Reminder set</span></div>
+          <div class="row"><span><b>Sunday 4:30 service</b><br><span class="note">Fremont</span></span><span class="chip">Going</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- INVITE -->
+  <section class="panel" id="p-invite" aria-labelledby="h-invite">
+    <div class="wrap invite">
+      <div>
+        <h2 id="h-invite">Bring someone with you</h2>
+        <p style="margin-top:12px;color:var(--soft)">Walking in is easier with a friend. Send them this, change the words if you like. No counts, no rewards. Just an open door.</p>
+        <div class="msg" style="margin-top:18px">
+          <label for="shareText" class="lbl note" style="font-weight:800">Ready-to-send text</label>
+          <textarea id="shareText"></textarea>
+        </div>
+        <div class="cta">
+          <button class="btn mag" id="copyBtn" type="button">Copy text and link</button>
+          <span class="note" id="linkNote"></span>
+        </div>
+      </div>
+      <div class="cloudWrap">
+        <button class="cloud" id="cloud2" type="button" aria-label="Invite a friend: copy the invite">
+          <svg class="c" viewBox="0 0 240 138" aria-hidden="true"><path d="M52 126 C22 126 8 108 12 90 C16 72 34 64 48 68 C50 40 76 24 100 34 C114 10 158 10 170 40 C196 34 222 54 216 80 C236 86 236 124 206 126 Z" fill="#C8323C"/><path d="M60 118 C40 118 28 108 30 96" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+          <span class="lab">Invite a friend</span>
+          <svg class="cur" viewBox="0 0 24 34" aria-hidden="true"><path d="M2 2 L2 27 L8.5 21 L13 32 L17.5 30 L13 19.5 L22 19.5 Z" fill="#fff" stroke="#1F3447" stroke-width="2" stroke-linejoin="round"/></svg>
+        </button>
+        <p class="share">Want to share the love?</p>
+      </div>
+    </div>
+  </section>
+  <!-- FOR CHURCHES -->
+  <section class="panel" id="p-for-churches" aria-labelledby="h-churches">
+    <div class="wrap">
+      <div class="soon">
+        <div>
+          <h2 id="h-churches">For churches</h2>
+          <p style="margin-top:12px">Lots of people in Seattle want to try church but don't know where to start, or feel nervous walking in alone. Open Path gives them a gentle first step: a weekly list of welcoming events, with the time, what to expect and who to ask for at the door.</p>
+          <p style="margin-top:14px;font-weight:800">What we'd ask of you</p>
+          <ol>
+            <li><b>Your open events.</b> Services and gatherings you're happy for someone who's never been to attend.</li>
+            <li><b>One point of contact.</b> A friendly name newcomers can ask for at the door.</li>
+            <li><b>An OK to share them</b> on the weekly list.</li>
+          </ol>
+          <p style="margin-top:14px">It should take less than 10 minutes a week. Members-only events stay off the public list. Newcomers choose whether to let you know they're coming, and you only hear from people who said yes.</p>
+        </div>
+        <div class="ticket">
+          <div class="who">Get in touch</div>
+          <h3>Want your church on Open Path?</h3>
+          <p class="note">Send us a note with your church's name, neighborhood and a contact person. We'll reply within a few days.</p>
+          <div class="row" style="border:0"><span id="emailText" style="font-weight:800;font-size:18px;color:var(--calm);overflow-wrap:anywhere"></span></div>
+          <div class="cta" style="margin-top:0"><button class="btn mag" id="emailBtn" type="button">Copy email address</button></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<section class="strip" id="join">
+  <div class="wrap">
+    <div>
+      <h2>Get the list every week</h2>
+      <p style="margin-top:6px;opacity:.9">First name and email. Pick what sounds good. Unsubscribe any time.</p>
+    </div>
+    <div class="cloudWrap" style="padding:0">
+      <a class="btn mag" id="joinBtn2" href="#join">Join the weekly list</a>
+    </div>
+  </div>
+</section>
+
+<div class="wrap" style="padding-block:clamp(28px,4vw,48px);display:flex;flex-direction:column;align-items:center;gap:6px">
+  <button class="cloud" id="cloud" type="button" aria-label="Invite a friend: open the Invite a Friend tab">
+    <svg class="c" viewBox="0 0 240 138" aria-hidden="true"><path d="M52 126 C22 126 8 108 12 90 C16 72 34 64 48 68 C50 40 76 24 100 34 C114 10 158 10 170 40 C196 34 222 54 216 80 C236 86 236 124 206 126 Z" fill="#C8323C"/><path d="M60 118 C40 118 28 108 30 96" stroke="#fff" stroke-opacity=".35" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
+    <span class="lab">Invite a friend</span>
+    <svg class="cur" viewBox="0 0 24 34" aria-hidden="true"><path d="M2 2 L2 27 L8.5 21 L13 32 L17.5 30 L13 19.5 L22 19.5 Z" fill="#fff" stroke="#1F3447" stroke-width="2" stroke-linejoin="round"/></svg>
+  </button>
+  <p class="share">Want to share the love?</p>
+</div>
+
+<footer>
+  <div class="wrap">
+    <p><b>Open Path</b> · First steps to an open path. Seattle, WA.<br><a href="#for-churches">For churches: get your events on Open Path</a> · <span id="footEmail"></span></p>
+    <p style="max-width:46em">We only use your info to send you the list and event reminders. We never sell or share it. Churches only hear from you if you check the box.</p>
+  </div>
+</footer>
+
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ===== Paste the Google Form links here when they're ready ===== */
+const LINKS = {
+  join: "https://docs.google.com/forms/d/e/1FAIpQLSeKP3FV72HBJp7Si8GUM4b3Jhrn9fRyRvIOxyX2p7okoxAnXw/viewform",   // Join Open Path form (shortened link)
+  rsvp: "",   // RSVP form (one per event later; this is the default)
+  site: "",   // Link to share in "Invite a friend" (falls back to the Join link)
+  email: ""   // Open Path contact email for churches
+};
+
+const events = [
+  {day:"Thu, Dec 24", dayNote:"Christmas Eve", title:"Christmas Eve services", church:"Bethany Community Church",
+   when:"Green Lake 3, 5, 7 PM · Ballard 3:30 PM · Northeast 4, 6 PM · West Seattle 4:30 PM",
+   where:"4 Seattle campuses", what:"Big, joyful and easy to slip into.", expect:"Four campuses and several times, so pick whichever is closest. The church says no RSVP is needed.", tags:["Newcomer friendly","Young adults"], url:"https://churchbcc.org/christmas", ok:true},
+  {day:"Thu, Dec 24", title:"Candlelight service with communion", church:"Seattle First Baptist Church",
+   when:"5:00 to 6:15 PM", where:"First Hill · 1111 Harvard Ave", what:"A long-running candlelight service. Quiet, warm, traditional.", expect:"About 75 minutes, with candlelight and communion.", tags:["Candlelight"], url:"https://seattlefirstbaptist.org/events/christmas-eve-2026", ok:true},
+  {day:"Thu, Dec 24", title:"Christmas Eve candlelight", church:"University Presbyterian Church",
+   when:"3, 5 and 7 PM", where:"U District · 4540 15th Ave NE", what:"Candlelight services next to UW. The church page doesn't show the year yet.", expect:"Three times to choose from. Check the church page for this year's times before you go.", tags:["Students","Candlelight"], url:"https://upc.org/event/christmas-eve-3pm-5pm-7pm", ok:false},
+  {day:"Thu, Dec 24", title:"Christmas Eve service", church:"OneLife Community Church",
+   when:"4:00 PM", where:"NE Seattle · 3524 NE 95th St", what:"A neighborhood church with a free community dinner during the year.", expect:"One late-afternoon service, early enough to still make family plans after.", tags:["Neighborhood"], url:"https://onelifeseattle.org/sundays", ok:true},
+  {day:"Sun, Dec 27", title:"20s and 30s lunch after church", church:"Saint Mark's Episcopal Cathedral",
+   when:"After the 11 AM service (4th Sunday)", where:"Capitol Hill · 10th Ave E", what:"A group made for people new to church. Holiday weeks can change plans.", expect:"Come to the 11 AM service, then lunch with the 20s and 30s group after. Check that it's on during the holidays.", tags:["Young adults","Coffee and food after"], url:"https://saintmarks.org/learn/young-adult-group", ok:false},
+  {day:"Sun, Jan 3", title:"Sunday evening service", church:"Church of the Apostles",
+   when:"4:30 PM", where:"Fremont Abbey · 4272 Fremont Ave N", what:"An afternoon service, easy if you work or sleep in.", expect:"The church meets inside the Fremont Abbey, an arts space, at 4:30 PM.", tags:["Afternoon","Newcomer friendly"], url:"https://apostleschurch.org", ok:true},
+  {day:"Sun, Jan 10", title:"Questioning Together", church:"Saint Mark's Episcopal Cathedral",
+   when:"7:30 PM (2nd Sunday)", where:"Capitol Hill · 10th Ave E", what:"Bring your questions. Built for people who aren't sure what they believe.", expect:"An evening conversation with the young adult group. No background needed.", tags:["Young adults","Small group"], url:"https://saintmarks.org/learn/young-adult-group", ok:false},
+  {day:"Sat, Jan 30", title:"Young adult one-day retreat", church:"Archdiocese of Seattle young adults",
+   when:"All day", where:"UW Newman Center", what:"A one-day retreat for young adults across Catholic parishes.", expect:"A full-day event. Check the church page for times and how to sign up.", tags:["Young adults","Retreat"], url:"https://archseattle.org/living-catholic/young-adults", ok:true}
+];
+
+const churches = [
+  {name:"Bethany Community Church", area:"North", hood:"Green Lake, Ballard, Northeast, West Seattle", times:"Christmas Eve at all 4 campuses (see This Week)", ask:"", note:"Big, with lots of young adults.", url:"https://churchbcc.org"},
+  {name:"University Presbyterian Church", area:"North", hood:"U District · 4540 15th Ave NE", times:"Christmas Eve 3, 5, 7 PM (confirm)", ask:"", note:"Right next to UW. Students and young adults.", url:"https://upc.org"},
+  {name:"Saint Mark's Episcopal Cathedral", area:"Central", hood:"Capitol Hill · 10th Ave E", times:"Sunday 11 AM · 20s/30s group monthly", ask:"", note:"A young adult group built for people new to church.", url:"https://saintmarks.org"},
+  {name:"Seattle First Baptist Church", area:"Central", hood:"First Hill · 1111 Harvard Ave", times:"Christmas Eve 5:00 PM candlelight", ask:"", note:"Welcoming and long-standing.", url:"https://seattlefirstbaptist.org"},
+  {name:"Church of the Apostles", area:"North", hood:"Fremont · 4272 Fremont Ave N", times:"Sunday 4:30 PM", ask:"", note:"Meets in the Fremont Abbey. Laid-back.", url:"https://apostleschurch.org"},
+  {name:"OneLife Community Church", area:"North", hood:"NE Seattle · 3524 NE 95th St", times:"Sunday 10 AM · Christmas Eve 4 PM", ask:"", note:"Hosts a free community dinner.", url:"https://onelifeseattle.org"}
+];
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const $ = s => document.querySelector(s);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)");
+const fine = matchMedia("(hover: hover) and (pointer: fine)");
+const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("on"), 3200); };
+
+/* events grouped by day */
+const days = [...new Set(events.map(e => e.day))];
+$("#events").innerHTML = days.map(d => {
+  const list = events.filter(e => e.day === d);
+  const note = list.find(e => e.dayNote)?.dayNote;
+  return `<h3 class="day">${esc(d)}${note ? ` <span>${esc(note)}</span>` : ""}</h3><div class="grid">` +
+    list.map((e, i) => `<article class="card">
+      <div class="who">${esc(e.church)}</div>
+      <h3>${esc(e.title)}</h3>
+      <div class="when">${esc(e.when)}</div>
+      <div class="note">${esc(e.where)}</div>
+      <p>${esc(e.what)}</p>
+      <div class="expect"><b>What to expect:</b> ${esc(e.expect)} Questions about parking or what to wear? Ask at the door. <a href="#rsvp" class="rsvp" data-ev="${esc(e.title)} · ${esc(e.church)}">RSVP for this event</a></div>
+      <div class="chips">${e.ok ? `<span class="chip">Checked on church site</span>` : `<span class="chip confirm">Confirm before you go</span>`}${e.tags.map(t => `<span class="chip">${esc(t)}</span>`).join("")}</div>
+      <div class="foot"><a class="btn small mag rsvp" href="#rsvp" data-ev="${esc(e.title)} · ${esc(e.church)}">RSVP</a><a class="src" href="${esc(e.url)}" target="_blank" rel="noopener">Church page</a></div>
+    </article>`).join("") + `</div>`;
+}).join("");
+
+/* churches with area filter */
+const areas = ["All", ...new Set(churches.map(c => c.area))];
+let area = "All";
+const drawChurches = () => {
+  $("#filters").innerHTML = areas.map(a => `<button type="button" aria-pressed="${a === area}" data-a="${esc(a)}">${esc(a)}</button>`).join("");
+  $("#churches").innerHTML = churches.filter(c => area === "All" || c.area === area).map(c => `<div class="church">
+    <div><h3>${esc(c.name)}</h3><span class="chip hood">${esc(c.hood)}</span><p class="note" style="margin-top:8px">${esc(c.note)}</p></div>
+    <div><div class="lbl">Service times</div><div>${esc(c.times)}</div></div>
+    <div><div class="lbl">Who to ask for</div><div>${c.ask ? esc(c.ask) : "Greeter name coming soon"}</div><a href="${esc(c.url)}" target="_blank" rel="noopener" style="display:inline-block;margin-top:6px">Church website</a></div>
+  </div>`).join("");
+};
+drawChurches();
+$("#filters").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; area = b.dataset.a; drawChurches(); });
+
+/* tabs on the hash */
+const tabs = ["this-week","find-a-church","my-rsvps","invite","for-churches"];
+const show = (name, scroll) => {
+  if (!tabs.includes(name)) name = "this-week";
+  document.querySelectorAll("section.panel").forEach(p => { const on = p.id === "p-" + name; p.classList.toggle("on", on); p.classList.toggle("enter", on); });
+  document.querySelectorAll("nav.tabs a").forEach(a => a.dataset.tab === name ? a.setAttribute("aria-current","page") : a.removeAttribute("aria-current"));
+  if (scroll) $("main").scrollIntoView({behavior: reduce.matches ? "auto" : "smooth"});
+  watchCards();
+};
+const route = () => { const h = location.hash.slice(1); if (tabs.includes(h)) show(h, true); else if (!h) show("this-week", false); };
+addEventListener("hashchange", route);
+document.addEventListener("click", e => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const h = a.getAttribute("href").slice(1); if (tabs.includes(h) && location.hash === "#" + h) { e.preventDefault(); show(h, true); } });
+show(tabs.includes(location.hash.slice(1)) ? location.hash.slice(1) : "this-week", false);
+
+/* join + rsvp placeholders */
+const openLink = (url, missing) => { if (url) { const a = document.createElement("a"); a.href = url; a.target = "_blank"; a.rel = "noopener"; a.click(); } else toast(missing); };
+for (const id of ["#joinBtn","#joinBtn2"]) $(id).addEventListener("click", e => { e.preventDefault(); openLink(LINKS.join, "Sign-up opens in a few days. Check back soon!"); });
+$("#events").addEventListener("click", e => { const b = e.target.closest(".rsvp"); if (!b) return; e.preventDefault(); LINKS.rsvp ? openLink(LINKS.rsvp) : (openLink(LINKS.join, ""), toast("Event RSVPs open soon. Join the weekly list and we'll remind you.")); });
+
+/* church contact email */
+$("#emailText").textContent = LINKS.email || "Email address coming soon";
+$("#footEmail").textContent = LINKS.email ? "Contact: " + LINKS.email : "";
+$("#emailBtn").addEventListener("click", async () => {
+  if (!LINKS.email) return toast("Our email is on its way. Check back soon.");
+  try { await navigator.clipboard.writeText(LINKS.email); toast("Email address copied."); } catch { toast(LINKS.email); }
+});
+
+/* invite text */
+const shareLink = () => LINKS.site || LINKS.join;
+const baseText = "Hey! I found Open Path, a free weekly list of welcoming church events around Seattle. It tells you the time, what to expect and who to ask for at the door. Want to come with me to one?";
+$("#shareText").value = baseText + (shareLink() ? " " + shareLink() : "");
+$("#linkNote").textContent = shareLink() ? "" : "The sign-up link gets added here once it's live.";
+const copy = async () => {
+  try { await navigator.clipboard.writeText($("#shareText").value); toast("Copied. Paste it into a text to a friend."); }
+  catch { $("#shareText").select(); toast("Select the text above and copy it."); }
+};
+$("#copyBtn").addEventListener("click", copy);
+$("#cloud2").addEventListener("click", e => { bloom(e.currentTarget); copy(); });
+
+/* blooming cloud -> invite tab */
+const bloom = el => {
+  if (reduce.matches) return;
+  el.classList.remove("bloom"); void el.offsetWidth; el.classList.add("bloom");
+  const r = el.getBoundingClientRect(), cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+  for (let i = 0; i < 9; i++) {
+    const p = document.createElement("span"); p.className = "puff";
+    p.style.left = cx - 9 + "px"; p.style.top = cy - 9 + "px";
+    if (i % 3 === 0) p.style.background = "#F6C9A8"; if (i % 3 === 1) p.style.background = "#F7E3A1";
+    document.body.appendChild(p);
+    const a = (i / 9) * Math.PI * 2, d = 70 + Math.random() * 50;
+    requestAnimationFrame(() => requestAnimationFrame(() => { p.style.transform = `translate(${Math.cos(a) * d}px,${Math.sin(a) * d}px) scale(${1.4 + Math.random()})`; p.style.opacity = "0"; }));
+    setTimeout(() => p.remove(), 800);
+  }
+};
+$("#cloud").addEventListener("click", e => {
+  bloom(e.currentTarget);
+  setTimeout(() => { location.hash = "invite"; if (location.hash === "#invite") show("invite", true); }, reduce.matches ? 0 : 380);
+});
+
+/* magnetic buttons (desktop) and press bounce (touch) */
+const mags = () => document.querySelectorAll(".mag, .cloud");
+addEventListener("pointermove", e => {
+  if (!fine.matches || reduce.matches) return;
+  mags().forEach(b => {
+    const r = b.getBoundingClientRect(), x = e.clientX - (r.left + r.width / 2), y = e.clientY - (r.top + r.height / 2);
+    const d = Math.hypot(x, y), reach = Math.max(r.width, r.height) * 0.9 + 40;
+    b.style.transform = d < reach ? `translate(${x * 0.18 * (1 - d / reach)}px,${y * 0.25 * (1 - d / reach)}px)` : "";
+  });
+}, {passive: true});
+addEventListener("pointerdown", e => {
+  if (fine.matches || reduce.matches) return;
+  const b = e.target.closest(".btn, .cloud"); if (!b) return;
+  b.classList.remove("press"); void b.offsetWidth; b.classList.add("press");
+});
+
+/* cards settle at a pace that matches scroll speed */
+let lastY = scrollY, lastT = performance.now(), speed = 0;
+addEventListener("scroll", () => { const t = performance.now(); speed = Math.abs(scrollY - lastY) / Math.max(1, t - lastT); lastY = scrollY; lastT = t; }, {passive: true});
+var io = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
+  for (const en of entries) {
+    const c = en.target;
+    if (en.isIntersecting) { c.style.setProperty("--dur", Math.round(Math.max(260, 900 - speed * 260)) + "ms"); c.classList.remove("low"); }
+    else if (en.boundingClientRect.top > 0 && !reduce.matches) c.classList.add("low");
+  }
+}, {rootMargin: "0px 0px -6% 0px"}) : null;
+function watchCards() { if (!io) return; document.querySelectorAll(".panel.on .card").forEach(c => io.observe(c)); }
+watchCards();
+
+addEventListener("claude:export", e => e.detail.setRows("#events", events.map(ev => ({Date: ev.day, Event: ev.title, Church: ev.church, Time: ev.when, Where: ev.where, Status: ev.ok ? "Checked on church site" : "Confirm", Link: ev.url}))));
+}
+</script>
+</body>
+</html>
